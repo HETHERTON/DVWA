@@ -1,8 +1,11 @@
 <?php
 
+define( 'DVWA_WEB_PAGE_TO_ROOT', '../../../' );
+require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/dvwaPage.inc.php';
 require '../bootstrap.php';
 use Src\UserController;
 use Src\HealthController;
+use Src\HealthAccessPolicy;
 use Src\GenericController;
 use Src\OrderController;
 use Src\LoginController;
@@ -79,6 +82,12 @@ switch ($controller) {
 		}
 
 		$command = $local_uri[2];
+		if ($command == "connectivity" && !HealthAccessPolicy::allowsConnectivity(dvwaIsLoggedIn(), dvwaSecurityLevelGet())) {
+			$gc = new GenericController("notFound");
+			$gc->processRequest();
+			break;
+		}
+
 		$controller = new HealthController($requestMethod, $version, $command);
 		$controller->processRequest();
 		break;
